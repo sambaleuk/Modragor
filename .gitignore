@@ -1,0 +1,9 @@
+node_modules/
+dist/
+logs/
+.modragor/
+*.log
+
+# Local stress apps (not part of framework release)
+test-app/
+test-app-complex/

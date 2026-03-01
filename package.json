@@ -1,0 +1,25 @@
+{
+  "name": "modragor",
+  "version": "1.0.0",
+  "description": "Model Driven Agent Orchestrator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate": "./scripts/validate.sh",
+    "preflight": "./scripts/preflight.sh"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.9",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.2",
+    "vitest": "^2.1.8"
+  }
+}

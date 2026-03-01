@@ -1,0 +1,116 @@
+{
+  "tables": {
+    "contract": {
+      "columns": {
+        "id": { "type": "UUID", "nullable": false, "primary": true },
+        "reference": { "type": "VARCHAR(120)", "nullable": false },
+        "title": { "type": "VARCHAR(255)", "nullable": false },
+        "status": { "type": "VARCHAR(100)", "nullable": false },
+        "created_at": { "type": "TIMESTAMP", "nullable": true },
+        "updated_at": { "type": "TIMESTAMP", "nullable": true },
+        "client_id": { "type": "UUID", "nullable": false }
+      },
+      "foreignKeys": [
+        {
+          "column": "client_id",
+          "referencesTable": "client",
+          "referencesColumn": "id",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "indexes": [
+        { "name": "idx_contract_reference", "fields": ["reference"], "unique": true },
+        { "name": "idx_contract_status", "fields": ["status"], "unique": false }
+      ]
+    },
+    "clause": {
+      "columns": {
+        "id": { "type": "UUID", "nullable": false, "primary": true },
+        "position": { "type": "INTEGER", "nullable": false },
+        "content": { "type": "TEXT", "nullable": false },
+        "contract_id": { "type": "UUID", "nullable": false }
+      },
+      "foreignKeys": [
+        {
+          "column": "contract_id",
+          "referencesTable": "contract",
+          "referencesColumn": "id",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "indexes": [
+        { "name": "idx_clause_position", "fields": ["position"], "unique": false }
+      ]
+    },
+    "review_request": {
+      "columns": {
+        "id": { "type": "UUID", "nullable": false, "primary": true },
+        "status": { "type": "VARCHAR(100)", "nullable": false },
+        "review_notes": { "type": "TEXT", "nullable": true },
+        "created_at": { "type": "TIMESTAMP", "nullable": true },
+        "contract_id": { "type": "UUID", "nullable": false },
+        "user_id": { "type": "UUID", "nullable": false }
+      },
+      "foreignKeys": [
+        {
+          "column": "contract_id",
+          "referencesTable": "contract",
+          "referencesColumn": "id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "column": "user_id",
+          "referencesTable": "user",
+          "referencesColumn": "id",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "indexes": [
+        { "name": "idx_review_request_status", "fields": ["status"], "unique": false }
+      ]
+    },
+    "client": {
+      "columns": {
+        "id": { "type": "UUID", "nullable": false, "primary": true },
+        "name": { "type": "VARCHAR(255)", "nullable": false },
+        "email": { "type": "VARCHAR(255)", "nullable": false }
+      },
+      "foreignKeys": [],
+      "indexes": [
+        { "name": "idx_client_email", "fields": ["email"], "unique": true }
+      ]
+    },
+    "user": {
+      "columns": {
+        "id": { "type": "UUID", "nullable": false, "primary": true },
+        "full_name": { "type": "VARCHAR(255)", "nullable": false },
+        "role": { "type": "VARCHAR(255)", "nullable": false }
+      },
+      "foreignKeys": [],
+      "indexes": [
+        { "name": "idx_user_role", "fields": ["role"], "unique": false }
+      ]
+    },
+    "contract_reviewers": {
+      "columns": {
+        "contract_id": { "type": "UUID", "nullable": false, "primary": true },
+        "user_id": { "type": "UUID", "nullable": false, "primary": true }
+      },
+      "foreignKeys": [
+        {
+          "column": "contract_id",
+          "referencesTable": "contract",
+          "referencesColumn": "id",
+          "onDelete": "CASCADE"
+        },
+        {
+          "column": "user_id",
+          "referencesTable": "user",
+          "referencesColumn": "id",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "indexes": []
+    }
+  }
+}

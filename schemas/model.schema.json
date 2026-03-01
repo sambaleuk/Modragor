@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "./schemas/model.schema.json",
+  "title": "Modragor Data Model",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "entities"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "entities": {
+      "type": "object",
+      "minProperties": 1,
+      "patternProperties": {
+        "^[A-Z][A-Za-z0-9_]*$": {
+          "$ref": "#/definitions/entity"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "definitions": {
+    "scalar": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "integer" },
+        { "type": "boolean" },
+        { "type": "null" }
+      ]
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_length": { "type": "integer", "minimum": 0 },
+        "max_length": { "type": "integer", "minimum": 1 },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "pattern": { "type": "string" },
+        "precision": { "type": "integer", "minimum": 1 },
+        "scale": { "type": "integer", "minimum": 0 },
+        "enum": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/scalar" }
+        }
+      }
+    },
+    "attribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "uuid",
+            "string",
+            "text",
+            "integer",
+            "number",
+            "boolean",
+            "timestamp",
+            "date",
+            "json",
+            "state"
+          ]
+        },
+        "primary": { "type": "boolean" },
+        "required": { "type": "boolean" },
+        "auto": { "type": "boolean" },
+        "ref": { "type": "string", "minLength": 1 },
+        "default": {
+          "oneOf": [
+            { "$ref": "#/definitions/scalar" },
+            { "type": "object" },
+            { "type": "array" }
+          ]
+        },
+        "constraints": { "$ref": "#/definitions/constraints" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "const": "state" } }
+          },
+          "then": {
+            "required": ["ref"]
+          }
+        }
+      ]
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "type", "label"],
+      "properties": {
+        "target": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9_]*$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["one-to-many", "many-to-many", "many-to-one"]
+        },
+        "required": { "type": "boolean" },
+        "label": { "type": "string", "minLength": 1 },
+        "on_delete": {
+          "type": "string",
+          "enum": ["cascade", "restrict", "set_null", "no_action"]
+        },
+        "composition": { "type": "boolean" },
+        "join_table": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["type"],
+            "properties": { "type": { "const": "many-to-many" } }
+          },
+          "then": {
+            "required": ["join_table"]
+          }
+        },
+        {
+          "if": {
+            "required": ["composition"],
+            "properties": { "composition": { "const": true } }
+          },
+          "then": {
+            "required": ["type"],
+            "properties": { "type": { "const": "one-to-many" } }
+          }
+        }
+      ]
+    },
+    "index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "unique": { "type": "boolean" }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "attributes"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "attributes": {
+          "type": "object",
+          "minProperties": 1,
+          "patternProperties": {
+            "^[a-z][a-z0-9_]*$": {
+              "$ref": "#/definitions/attribute"
+            }
+          },
+          "additionalProperties": false
+        },
+        "relations": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/relation" },
+          "default": []
+        },
+        "indexes": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/index" },
+          "default": []
+        }
+      }
+    }
+  }
+}

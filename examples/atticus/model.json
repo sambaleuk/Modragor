@@ -1,0 +1,148 @@
+{
+  "$schema": "../../schemas/model.schema.json",
+  "version": "1.0.0",
+  "entities": {
+    "Contract": {
+      "description": "Contrat juridique rédigé par un avocat et validé par ses pairs.",
+      "attributes": {
+        "id": { "type": "uuid", "primary": true },
+        "reference": {
+          "type": "string",
+          "required": true,
+          "constraints": { "max_length": 120 }
+        },
+        "title": {
+          "type": "string",
+          "required": true,
+          "constraints": { "max_length": 255 }
+        },
+        "status": { "type": "state", "ref": "ContractLifecycle", "required": true },
+        "created_at": { "type": "timestamp", "auto": true },
+        "updated_at": { "type": "timestamp", "auto": true }
+      },
+      "relations": [
+        {
+          "target": "Client",
+          "type": "many-to-one",
+          "required": true,
+          "label": "belongs_to",
+          "on_delete": "restrict"
+        },
+        {
+          "target": "Clause",
+          "type": "one-to-many",
+          "required": true,
+          "composition": true,
+          "label": "contains",
+          "on_delete": "cascade"
+        },
+        {
+          "target": "ReviewRequest",
+          "type": "one-to-many",
+          "required": true,
+          "composition": true,
+          "label": "creates",
+          "on_delete": "cascade"
+        },
+        {
+          "target": "User",
+          "type": "many-to-many",
+          "label": "reviewed_by",
+          "join_table": "contract_reviewers"
+        }
+      ],
+      "indexes": [
+        { "fields": ["reference"], "unique": true },
+        { "fields": ["status"] }
+      ]
+    },
+    "Clause": {
+      "description": "Clause contractuelle appartenant à un contrat.",
+      "attributes": {
+        "id": { "type": "uuid", "primary": true },
+        "position": { "type": "integer", "required": true },
+        "content": { "type": "text", "required": true }
+      },
+      "relations": [
+        {
+          "target": "Contract",
+          "type": "many-to-one",
+          "required": true,
+          "label": "belongs_to",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        { "fields": ["position"] }
+      ]
+    },
+    "ReviewRequest": {
+      "description": "Demande de revue créée lors de la soumission d'un contrat.",
+      "attributes": {
+        "id": { "type": "uuid", "primary": true },
+        "status": { "type": "state", "ref": "ReviewRequestLifecycle", "required": true },
+        "review_notes": { "type": "text" },
+        "created_at": { "type": "timestamp", "auto": true }
+      },
+      "relations": [
+        {
+          "target": "Contract",
+          "type": "many-to-one",
+          "required": true,
+          "label": "belongs_to",
+          "on_delete": "cascade"
+        },
+        {
+          "target": "User",
+          "type": "many-to-one",
+          "required": true,
+          "label": "assigned_to",
+          "on_delete": "restrict"
+        }
+      ],
+      "indexes": [
+        { "fields": ["status"] }
+      ]
+    },
+    "Client": {
+      "description": "Client propriétaire du contrat.",
+      "attributes": {
+        "id": { "type": "uuid", "primary": true },
+        "name": {
+          "type": "string",
+          "required": true,
+          "constraints": { "max_length": 255 }
+        },
+        "email": {
+          "type": "string",
+          "required": true,
+          "constraints": { "max_length": 255 }
+        }
+      },
+      "relations": [],
+      "indexes": [
+        { "fields": ["email"], "unique": true }
+      ]
+    },
+    "User": {
+      "description": "Professionnel juridique (auteur ou reviewer).",
+      "attributes": {
+        "id": { "type": "uuid", "primary": true },
+        "full_name": {
+          "type": "string",
+          "required": true,
+          "constraints": { "max_length": 255 }
+        },
+        "role": {
+          "type": "string",
+          "required": true,
+          "constraints": { "enum": ["author", "reviewer", "admin"] }
+        }
+      },
+      "relations": [],
+      "indexes": [
+        { "fields": ["role"] }
+      ]
+    }
+  }
+}

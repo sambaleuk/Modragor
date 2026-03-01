@@ -1,0 +1,168 @@
+{
+  "$schema": "../../schemas/prd.schema.json",
+  "feature_name": "Atticus Contract Review Workflow",
+  "description": "Automatiser la soumission, revue et activation des contrats juridiques.",
+  "branch": "feat/atticus-contract-review",
+  "created_at": "2026-03-01T00:00:00Z",
+  "status": "in_progress",
+  "goals": [
+    "Rendre explicite le cycle de vie des contrats",
+    "Garantir l'intégrité Contract -> ReviewRequest et Contract -> Clause"
+  ],
+  "non_goals": [
+    "Refonte UX de l'éditeur de clauses"
+  ],
+  "user_stories": [
+    {
+      "id": "US-040",
+      "title": "Submit contract for review",
+      "description": "As a lawyer, I want to submit a draft contract for peer review so that quality is ensured.",
+      "priority": "high",
+      "status": "pending",
+      "depends_on": [],
+      "touches": ["Contract", "ReviewRequest"],
+      "transition": "ContractLifecycle.submit",
+      "acceptance_criteria": [
+        "Contract transitions from draft to pending_review",
+        "ReviewRequest is created with reference to contract",
+        "Submit fails if contract has no clauses"
+      ],
+      "tests": [
+        {
+          "desc": "Should transition contract from draft to pending_review",
+          "type": "state_transition",
+          "machine": "ContractLifecycle",
+          "from": "draft",
+          "event": "submit",
+          "expected": "pending_review"
+        },
+        {
+          "desc": "Should fail submit if required fields are missing",
+          "type": "guard_violation",
+          "machine": "ContractLifecycle",
+          "event": "submit",
+          "guard": "has_required_fields"
+        },
+        {
+          "desc": "Should create ReviewRequest linked to Contract",
+          "type": "relation_integrity",
+          "entity": "ReviewRequest",
+          "relation": "belongs_to",
+          "target": "Contract"
+        }
+      ],
+      "unit_test": {
+        "file": "tests/contract-lifecycle.test.ts",
+        "name": "submit_contract_creates_review_request",
+        "description": "Validate submit transition and side-effect",
+        "assertions": [
+          "contract status becomes pending_review",
+          "review request references contract id",
+          "transition rejects when guard fails"
+        ],
+        "status": "pending"
+      },
+      "technical_notes": "Use state machine helper and repository transaction.",
+      "completed_at": null,
+      "blocked_reason": null
+    },
+    {
+      "id": "US-041",
+      "title": "Approve contract after review",
+      "description": "As a reviewer, I approve a pending contract to make it active.",
+      "priority": "high",
+      "status": "pending",
+      "depends_on": ["US-040"],
+      "touches": ["Contract"],
+      "transition": "ContractLifecycle.approve",
+      "acceptance_criteria": [
+        "Contract transitions from pending_review to active",
+        "Approval fails when reviewer is author"
+      ],
+      "tests": [
+        {
+          "desc": "Should transition contract from pending_review to active",
+          "type": "state_transition",
+          "machine": "ContractLifecycle",
+          "from": "pending_review",
+          "event": "approve",
+          "expected": "active"
+        },
+        {
+          "desc": "Should reject self-review approval",
+          "type": "guard_violation",
+          "machine": "ContractLifecycle",
+          "event": "approve",
+          "guard": "reviewer_is_not_author"
+        }
+      ],
+      "unit_test": {
+        "file": "tests/contract-approve.test.ts",
+        "name": "approve_requires_external_reviewer",
+        "description": "Validate approve guard",
+        "assertions": [
+          "approve transitions to active",
+          "self-approval is rejected"
+        ],
+        "status": "pending"
+      },
+      "technical_notes": null,
+      "completed_at": null,
+      "blocked_reason": null
+    },
+    {
+      "id": "US-042",
+      "title": "Reject review request",
+      "description": "As a reviewer, I can reject a review request and return contract to draft.",
+      "priority": "medium",
+      "status": "pending",
+      "depends_on": ["US-040"],
+      "touches": ["ReviewRequest", "Contract"],
+      "transition": "ReviewRequestLifecycle.reject",
+      "acceptance_criteria": [
+        "ReviewRequest transitions from open to rejected",
+        "Contract can return to draft via ContractLifecycle.reject"
+      ],
+      "tests": [
+        {
+          "desc": "Should transition review request from open to rejected",
+          "type": "state_transition",
+          "machine": "ReviewRequestLifecycle",
+          "from": "open",
+          "event": "reject",
+          "expected": "rejected"
+        }
+      ],
+      "unit_test": {
+        "file": "tests/review-request-reject.test.ts",
+        "name": "reject_review_request_updates_state",
+        "description": "Validate review request rejection",
+        "assertions": [
+          "review request status becomes rejected"
+        ],
+        "status": "pending"
+      },
+      "technical_notes": null,
+      "completed_at": null,
+      "blocked_reason": null
+    }
+  ],
+  "functional_requirements": [
+    {
+      "id": "FR-1",
+      "description": "Toute transition doit être validée par states.json"
+    },
+    {
+      "id": "FR-2",
+      "description": "Toute relation persistée doit respecter model.json"
+    }
+  ],
+  "technical_considerations": [
+    "Le pre-flight est obligatoire avant toute implémentation",
+    "Les tests de guard et transitions interdites sont systématiques"
+  ],
+  "success_metrics": [
+    "0 transition hors machine acceptée",
+    "0 violation FK en base sur les flux de revue"
+  ]
+}

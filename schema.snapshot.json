@@ -1,0 +1,130 @@
+{
+  "tables": {
+    "project": {
+      "columns": {
+        "id": {
+          "type": "UUID",
+          "nullable": false,
+          "primary": true
+        },
+        "name": {
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "primary": false
+        },
+        "status": {
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "primary": false
+        },
+        "created_at": {
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "primary": false
+        },
+        "updated_at": {
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "primary": false
+        },
+        "client_id": {
+          "type": "UUID",
+          "nullable": false,
+          "primary": false
+        }
+      },
+      "foreignKeys": [
+        {
+          "column": "client_id",
+          "referencesTable": "client",
+          "referencesColumn": "id",
+          "onDelete": "RESTRICT"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_project_name",
+          "fields": [
+            "name"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    "client": {
+      "columns": {
+        "id": {
+          "type": "UUID",
+          "nullable": false,
+          "primary": true
+        },
+        "legal_name": {
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "primary": false
+        },
+        "created_at": {
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "primary": false
+        }
+      },
+      "foreignKeys": [],
+      "indexes": [
+        {
+          "name": "idx_client_legal_name",
+          "fields": [
+            "legal_name"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    "task": {
+      "columns": {
+        "id": {
+          "type": "UUID",
+          "nullable": false,
+          "primary": true
+        },
+        "title": {
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "primary": false
+        },
+        "is_done": {
+          "type": "BOOLEAN",
+          "nullable": false,
+          "primary": false
+        },
+        "created_at": {
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "primary": false
+        },
+        "project_id": {
+          "type": "UUID",
+          "nullable": true,
+          "primary": false
+        }
+      },
+      "foreignKeys": [
+        {
+          "column": "project_id",
+          "referencesTable": "project",
+          "referencesColumn": "id",
+          "onDelete": "CASCADE"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_task_title",
+          "fields": [
+            "title"
+          ],
+          "unique": false
+        }
+      ]
+    }
+  }
+}

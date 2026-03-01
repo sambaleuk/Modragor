@@ -1,0 +1,80 @@
+{
+  "$schema": "./schemas/model.schema.json",
+  "version": "1.0.0",
+  "entities": {
+    "Project": {
+      "description": "Agrégat métier principal piloté par cycle de vie.",
+      "attributes": {
+        "id": { "type": "uuid", "primary": true },
+        "name": {
+          "type": "string",
+          "required": true,
+          "constraints": { "max_length": 255 }
+        },
+        "status": { "type": "state", "ref": "ProjectLifecycle", "required": true },
+        "created_at": { "type": "timestamp", "auto": true },
+        "updated_at": { "type": "timestamp", "auto": true }
+      },
+      "relations": [
+        {
+          "target": "Client",
+          "type": "many-to-one",
+          "required": true,
+          "label": "belongs_to",
+          "on_delete": "restrict"
+        },
+        {
+          "target": "Task",
+          "type": "one-to-many",
+          "composition": true,
+          "label": "contains",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        { "fields": ["name"], "unique": true }
+      ]
+    },
+    "Client": {
+      "description": "Client final du projet.",
+      "attributes": {
+        "id": { "type": "uuid", "primary": true },
+        "legal_name": {
+          "type": "string",
+          "required": true,
+          "constraints": { "max_length": 255 }
+        },
+        "created_at": { "type": "timestamp", "auto": true }
+      },
+      "relations": [],
+      "indexes": [
+        { "fields": ["legal_name"], "unique": true }
+      ]
+    },
+    "Task": {
+      "description": "Tâche composante d'un projet.",
+      "attributes": {
+        "id": { "type": "uuid", "primary": true },
+        "title": {
+          "type": "string",
+          "required": true,
+          "constraints": { "max_length": 255 }
+        },
+        "is_done": { "type": "boolean", "required": true, "default": false },
+        "created_at": { "type": "timestamp", "auto": true }
+      },
+      "relations": [
+        {
+          "target": "Project",
+          "type": "many-to-one",
+          "required": true,
+          "label": "belongs_to",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        { "fields": ["title"] }
+      ]
+    }
+  }
+}

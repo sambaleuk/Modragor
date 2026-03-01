@@ -1,0 +1,74 @@
+{
+  "$schema": "./schemas/states.schema.json",
+  "version": "1.0.0",
+  "machines": {
+    "ProjectLifecycle": {
+      "entity": "Project",
+      "initial": "draft",
+      "terminal": ["completed", "cancelled"],
+      "states": {
+        "draft": {
+          "description": "Projet en préparation.",
+          "transitions": [
+            {
+              "event": "submit",
+              "target": "pending_review",
+              "guard": "has_required_fields",
+              "action": "notify_reviewer",
+              "description": "Soumettre pour revue"
+            },
+            {
+              "event": "cancel",
+              "target": "cancelled"
+            }
+          ]
+        },
+        "pending_review": {
+          "transitions": [
+            {
+              "event": "approve",
+              "target": "active",
+              "guard": "reviewer_is_not_author"
+            },
+            {
+              "event": "reject",
+              "target": "draft",
+              "action": "create_revision_note"
+            }
+          ]
+        },
+        "active": {
+          "transitions": [
+            {
+              "event": "complete",
+              "target": "completed",
+              "guard": "all_tasks_done"
+            },
+            {
+              "event": "suspend",
+              "target": "suspended"
+            }
+          ]
+        },
+        "suspended": {
+          "transitions": [
+            {
+              "event": "resume",
+              "target": "active"
+            },
+            {
+              "event": "cancel",
+              "target": "cancelled"
+            }
+          ]
+        },
+        "completed": {
+          "transitions": []
+        },
+        "cancelled": {
+          "transitions": []
+        }
+      }
+    }
+  }
+}

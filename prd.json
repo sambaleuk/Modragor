@@ -1,0 +1,110 @@
+{
+  "$schema": "./schemas/prd.schema.json",
+  "feature_name": "Modragor Starter Feature",
+  "description": "Exemple de PRD enrichi avec contexte structurel model/states.",
+  "branch": "feat/modragor-starter",
+  "created_at": "2026-03-01T00:00:00Z",
+  "status": "in_progress",
+  "goals": [
+    "Implémenter une transition ProjectLifecycle.submit",
+    "Assurer l'intégrité relationnelle Project -> Task"
+  ],
+  "non_goals": [
+    "Implémenter toutes les features frontend"
+  ],
+  "user_stories": [
+    {
+      "id": "US-001",
+      "title": "Submit project for review",
+      "description": "As a project owner, I want to submit a draft project for review so that it can be approved.",
+      "priority": "high",
+      "status": "pending",
+      "depends_on": [],
+      "touches": ["Project"],
+      "transition": "ProjectLifecycle.submit",
+      "acceptance_criteria": [
+        "Project transitions from draft to pending_review",
+        "Submit fails if required fields are missing"
+      ],
+      "tests": [
+        {
+          "desc": "Should transition project from draft to pending_review",
+          "type": "state_transition",
+          "machine": "ProjectLifecycle",
+          "from": "draft",
+          "event": "submit",
+          "expected": "pending_review"
+        },
+        {
+          "desc": "Should fail when required fields are missing",
+          "type": "guard_violation",
+          "machine": "ProjectLifecycle",
+          "event": "submit",
+          "guard": "has_required_fields"
+        }
+      ],
+      "unit_test": {
+        "file": "tests/project-lifecycle.test.ts",
+        "name": "submit_transitions_draft_to_pending_review",
+        "description": "Validates submit transition",
+        "assertions": [
+          "should transition when guard passes",
+          "should reject when guard fails"
+        ],
+        "status": "pending"
+      },
+      "technical_notes": null,
+      "completed_at": null,
+      "blocked_reason": null
+    },
+    {
+      "id": "US-002",
+      "title": "Create review request linked to project",
+      "description": "As a reviewer, I need review requests to stay linked to projects.",
+      "priority": "medium",
+      "status": "pending",
+      "depends_on": ["US-001"],
+      "touches": ["Project", "Task"],
+      "transition": "ProjectLifecycle.approve",
+      "acceptance_criteria": [
+        "Task records remain linked to Project",
+        "Cascade delete removes child tasks when project is deleted"
+      ],
+      "tests": [
+        {
+          "desc": "Should keep Task linked to Project",
+          "type": "relation_integrity",
+          "entity": "Task",
+          "relation": "belongs_to",
+          "target": "Project"
+        }
+      ],
+      "unit_test": {
+        "file": "tests/project-relations.test.ts",
+        "name": "task_belongs_to_project",
+        "description": "Validates relation integrity",
+        "assertions": [
+          "should enforce project_id foreign key",
+          "should cascade delete composed tasks"
+        ],
+        "status": "pending"
+      },
+      "technical_notes": null,
+      "completed_at": null,
+      "blocked_reason": null
+    }
+  ],
+  "functional_requirements": [
+    {
+      "id": "FR-1",
+      "description": "Le système doit valider les transitions avant exécution"
+    }
+  ],
+  "technical_considerations": [
+    "Tous les changements passent par pre-flight"
+  ],
+  "success_metrics": [
+    "0 transition non modélisée exécutée",
+    "100% des stories avec touches et transition renseignés"
+  ]
+}

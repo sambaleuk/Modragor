@@ -1,0 +1,259 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "./schemas/prd.schema.json",
+  "title": "Modragor PRD",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["feature_name", "description", "branch", "status", "user_stories"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "feature_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "in_progress", "complete", "blocked"]
+    },
+    "goals": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "non_goals": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "user_stories": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/user_story" }
+    },
+    "functional_requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description"],
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      },
+      "default": []
+    },
+    "technical_considerations": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "success_metrics": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    }
+  },
+  "definitions": {
+    "unit_test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "name", "description", "assertions", "status"],
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "assertions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "passing", "failing"]
+        }
+      }
+    },
+    "story_test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["desc", "type"],
+      "properties": {
+        "desc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "state_transition",
+            "guard_violation",
+            "relation_integrity",
+            "functional"
+          ]
+        },
+        "machine": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9_]*$"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "event": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "expected": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "guard": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "entity": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9_]*$"
+        },
+        "relation": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9_]*$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "state_transition" }
+            }
+          },
+          "then": {
+            "required": ["machine", "from", "event", "expected"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "guard_violation" }
+            }
+          },
+          "then": {
+            "required": ["machine", "event", "guard"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "const": "relation_integrity" }
+            }
+          },
+          "then": {
+            "required": ["entity", "relation", "target"]
+          }
+        }
+      ]
+    },
+    "user_story": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "description",
+        "priority",
+        "status",
+        "depends_on",
+        "acceptance_criteria"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^US-[0-9]{3,}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["critical", "high", "medium", "low"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "in_progress", "done", "complete", "blocked"]
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^US-[0-9]{3,}$"
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "touches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Za-z0-9_]*$"
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "transition": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Za-z0-9_]*\\.[a-z][a-z0-9_]*$"
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/story_test"
+          },
+          "default": []
+        },
+        "unit_test": {
+          "$ref": "#/definitions/unit_test"
+        },
+        "technical_notes": {
+          "type": ["string", "null"]
+        },
+        "completed_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "blocked_reason": {
+          "type": ["string", "null"]
+        }
+      }
+    }
+  }
+}
